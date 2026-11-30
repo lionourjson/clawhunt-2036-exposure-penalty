@@ -1,0 +1,1 @@
+"""Matching exposure penalty components."""
