@@ -27,8 +27,14 @@ def _ensure_database(admin_url: str, test_url: str) -> None:
 
 @pytest.fixture(scope="session")
 def pg_engine() -> Generator[Engine, None, None]:
-    test_url = os.environ["APP_DATABASE_TEST_URL"]
-    _ensure_database(os.environ["APP_DATABASE_ADMIN_URL"], test_url)
+    test_url = os.environ.get("APP_DATABASE_TEST_URL")
+    admin_url = os.environ.get("APP_DATABASE_ADMIN_URL")
+    if not test_url or not admin_url:
+        pytest.skip(
+            "PostgreSQL integration tests require APP_DATABASE_TEST_URL and "
+            "APP_DATABASE_ADMIN_URL"
+        )
+    _ensure_database(admin_url, test_url)
     engine = create_engine(test_url, future=True)
     Base.metadata.create_all(engine)
     yield engine

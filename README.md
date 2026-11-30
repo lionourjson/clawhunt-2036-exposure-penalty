@@ -6,7 +6,7 @@ A PostgreSQL 16 component for recording daily recommendation exposures and apply
 
 Python 3.11+, PostgreSQL 16, and the packages in `requirements.txt` are required. Database URLs are read from environment variables; no credential is stored in the repository.
 
-Set `APP_DATABASE_URL` to the application PostgreSQL URL before starting the service. Set `APP_DATABASE_TEST_URL` to an isolated PostgreSQL test database before running tests. The same `APP_DATABASE_URL` is used by Alembic. No credentials are supplied as source-code defaults.
+Set `APP_DATABASE_URL` to the application PostgreSQL URL before starting the service. Set `APP_DATABASE_TEST_URL` to an isolated PostgreSQL test database and `APP_DATABASE_ADMIN_URL` to a PostgreSQL administrator database URL before running integration tests. The test fixture creates the isolated database when it is missing. The same `APP_DATABASE_URL` is used by Alembic. No credentials are supplied as source-code defaults.
 
 ## Database migration
 
