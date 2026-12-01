@@ -11,6 +11,16 @@ from app.models.base import Base
 from app.models.exposure import ExposureBucket  # noqa: F401
 
 
+_SERVER_INFO: list[str] = []
+
+
+def pytest_terminal_summary(terminalreporter) -> None:
+    """Show which server the integration tests really talked to (no credentials)."""
+    terminalreporter.section("database used by integration tests")
+    for line in _SERVER_INFO or ["none: integration tests did not connect"]:
+        terminalreporter.write_line(line)
+
+
 def _ensure_database(admin_url: str, test_url: str) -> None:
     target = make_url(test_url)
     admin = create_engine(admin_url, isolation_level="AUTOCOMMIT")
@@ -37,6 +47,15 @@ def pg_engine() -> Generator[Engine, None, None]:
     _ensure_database(admin_url, test_url)
     engine = create_engine(test_url, future=True)
     Base.metadata.create_all(engine)
+    with engine.connect() as connection:
+        version, database, port = connection.execute(
+            text("select version(), current_database(), inet_server_port()")
+        ).one()
+    _SERVER_INFO.append(
+        f"dialect={engine.dialect.name} driver={engine.dialect.driver} "
+        f"database={database} port={port}
+{version}"
+    )
     yield engine
     engine.dispose()
 

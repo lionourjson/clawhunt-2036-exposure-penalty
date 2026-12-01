@@ -16,13 +16,11 @@ Run `alembic upgrade head` after setting `APP_DATABASE_URL`. The `match_exposure
 
 Run the full suite with `python -m pytest -v --tb=short`. Tests use PostgreSQL through `APP_DATABASE_TEST_URL` and isolate data with a transaction per test. The concurrent idempotence test uses two independent database sessions.
 
-Latest verification output (Python 3.14.3, pytest 9.2.0, PostgreSQL 16):
+The suite has 16 tests. With the two test URLs set, all 16 run; without them the 6 PostgreSQL tests are skipped (10 passed, 6 skipped), which is not a full verification.
 
-```text
-============================= 13 passed in 0.26s =============================
-```
+Raw output of a full run against PostgreSQL 16 is committed in [docs/checks/pytest.log](docs/checks/pytest.log) (command, tested commit, server version, per-test results, durations and exit code). [docs/checks/postgres-statements.log](docs/checks/postgres-statements.log) holds selected lines of the server's statement log from that run, and [docs/checks/alembic.log](docs/checks/alembic.log) the migration run on an empty database. The suite is small (local server, one schema creation, rollback per test), so it finishes in seconds. `.github/workflows/tests.yml` runs it against a `postgres:16` service container and fails on any skip.
 
-Run `python scripts/simulate_leaderboard.py`. It generates `reports/leaderboard_simulation.md` from 30 fictional demands with eight candidates each and asserts that the largest share of all top-five placements is no more than 40%. The observed maximum share was 13.3% (20 of 150 top-five placements).
+Run `python scripts/simulate_leaderboard.py`. It regenerates [reports/leaderboard_simulation.md](reports/leaderboard_simulation.md): 30 fictional demands, 20 candidates each, a control run without the penalty beside the penalized run. The metric is the number of demands whose top five contains a company divided by 30. For seed 2036 the maximum is 100.0% (30/30) without the penalty and 40.0% (12/30) with it, exactly at the threshold. Across seeds 0-199, 8 of 200 penalized runs exceed 40% (up to 43.3%), and widening the strong/other score gap also breaks the threshold; see the report.
 
 ## S2-CRM integration point
 

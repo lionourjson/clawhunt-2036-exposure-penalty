@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -14,7 +15,7 @@ from app.matching.exposure import (
     record_recommendation_exposures,
 )
 from app.models.exposure import ExposureBucket
-from scripts.simulate_leaderboard import simulate
+from scripts import simulate_leaderboard as sim
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
@@ -125,11 +126,50 @@ def test_tenant_isolation(db_session):
     ) == 0
 
 
+def test_control_run_without_penalty_shows_leaderboard_domination():
+    control = sim.simulate(penalize=False)
+    assert len(control.top_lists) == 30
+    assert control.max_demand_share == 1.0
+    assert sorted(control.appearances.values(), reverse=True)[:6] == [30] * 5 + [0]
+    assert control.penalty_entries == []
+
+
 def test_thirty_demand_simulation_keeps_any_company_below_forty_percent():
-    appearances, demand_count = simulate()
-    assert demand_count == 30
-    assert len(appearances) == 8
-    assert max(appearances.values()) / (demand_count * 5) <= 0.40
+    control = sim.simulate(penalize=False)
+    penalized = sim.simulate(penalize=True)
+    assert len(penalized.top_lists) == 30
+    assert all(len(set(top)) == 5 for top in penalized.top_lists)
+    # Metric: demands whose top five contains the company / all demands.
+    assert max(penalized.appearances.values()) == 12
+    assert penalized.max_demand_share <= 0.40 < control.max_demand_share
+    assert penalized.penalty_entries
+    assert penalized.top_lists != control.top_lists
+
+
+def test_committed_simulation_report_matches_the_script():
+    report = Path(sim.__file__).resolve().parents[1] / "reports" / "leaderboard_simulation.md"
+    assert report.read_text(encoding="utf-8") == sim.build_report()
+
+
+def test_simulation_replayed_through_postgresql_matches_report_run(db_session):
+    """Count from the bucket table, rank, then record, one demand at a time."""
+    top_lists = []
+    for number, base_scores in enumerate(sim.demand_scores(sim.SEED)):
+        counts = {
+            company_id: count_recent_exposures(
+                db_session, org_id="org-sim", site_id="site-sim", company_id=company_id,
+                weights=sim.WEIGHTS, today=sim.TODAY,
+            )
+            for company_id in base_scores
+        }
+        ranked = [r.company_id for r in sim.rank(base_scores, counts, penalize=True)]
+        assert record_recommendation_exposures(
+            db_session, org_id="org-sim", site_id="site-sim",
+            recommendation_id=f"sim-demand-{number:02d}", ranked_company_ids=ranked,
+            weights=sim.WEIGHTS, today=sim.TODAY,
+        ) == 5
+        top_lists.append(ranked[:5])
+    assert top_lists == sim.simulate(penalize=True).top_lists
 
 
 def test_invalid_settings_and_inputs_are_rejected():
