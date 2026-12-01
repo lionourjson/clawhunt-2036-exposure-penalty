@@ -53,8 +53,7 @@ def pg_engine() -> Generator[Engine, None, None]:
         ).one()
     _SERVER_INFO.append(
         f"dialect={engine.dialect.name} driver={engine.dialect.driver} "
-        f"database={database} port={port}
-{version}"
+        f"database={database} port={port}\n{version}"
     )
     yield engine
     engine.dispose()
