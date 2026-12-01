@@ -1,0 +1,11 @@
+Selected lines from the PostgreSQL server statement log (log_statement=all) for the run in pytest.log; times are UTC+8.
+First line: server start. Other lines: first match of each kind within the run.
+2026-12-01 19:46:55.532 CST [33536] LOG:  starting PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit
+2026-12-01 19:49:47.397 CST [18668] LOG:  statement: CREATE DATABASE "exposure_test_log"
+	CREATE TABLE match_exposure_buckets (
+2026-12-01 19:49:47.514 CST [42072] LOG:  statement: select version(), current_database(), inet_server_port()
+2026-12-01 19:49:47.517 CST [42072] LOG:  execute <unnamed>: INSERT INTO match_exposure_buckets (id, company_id, recommendation_id, bucket_date, exposure_count, org_id, site_id) VALUES ($1::UUID, $2::VARCHAR, $3::VARCHAR, $4::DATE, $5::INTEGER, $6::VARCHAR, $7::VARCHAR), ($8::UUID, $9::VARCHAR, $10::VARCHAR, $11::DATE, $12::INTEGER, $13::VARCHAR, $14::VARCHAR), ($15::UUID, $16::VARCHAR, $17::VARCHAR, $18::DATE, $19::INTEGER, $20::VARCHAR, $21::VARCHAR), ($22::UUID, $23::VARCHAR, $24::VARCHAR, $25::DATE, $26::INTEGER, $27::VARCHAR, $28::VARCHAR), ($29::UUID, $30::VARCHAR, $31::VARCHAR, $32::DATE, $33::INTEGER, $34::VARCHAR, $35::VARCHAR), ($36::UUID, $37::VARCHAR, $38::VARCHAR, $39::DATE, $40::INTEGER, $41::VARCHAR, $42::VARCHAR), ($43::UUID, $44::VARCHAR, $45::VARCHAR, $46::DATE, $47::INTEGER, $48::VARCHAR, $49::VARCHAR), ($50::UUID, $51::VARCHAR, $52::VARCHAR, $53::DATE, $54::INTEGER, $55::VARCHAR, $56::VARCHAR), ($57::UUID, $58::VARCHAR, $59::VARCHAR, $60::DATE, $61::INTEGER, $62::VARCHAR, $63::VARCHAR), ($64::UUID, $65::VARCHAR, $66::VARCHAR, $67::DATE, $68::INTEGER, $69::VARCHAR, $70::VARCHAR) ON CONFLICT ON CONSTRAINT uq_exposure_org_site_company_recommendation DO NOTHING RETURNING match_exposure_buckets.id
+2026-12-01 19:49:47.525 CST [42072] LOG:  execute <unnamed>: SELECT coalesce(sum(match_exposure_buckets.exposure_count), $1::INTEGER) AS coalesce_1 
+2026-12-01 19:49:47.554 CST [42072] LOG:  execute <unnamed>: DELETE FROM match_exposure_buckets WHERE match_exposure_buckets.recommendation_id = $1::VARCHAR
+lines mentioning INSERT INTO match_exposure_buckets during this run: 36
+lines mentioning coalesce(sum(match_exposure_buckets during this run: 603

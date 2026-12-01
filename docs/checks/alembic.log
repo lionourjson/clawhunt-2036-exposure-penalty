@@ -1,0 +1,12 @@
+tested commit: a2c3c3a77d37ba60f4ddebbd6ace48d8742e1220
+$ python -m alembic upgrade head   # empty database
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Baseline revision for the matching component.
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002_exposure, Add daily recommendation exposure buckets.
+exit code: 0
+$ python -m alembic current
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0002_exposure (head)
+exit code: 0

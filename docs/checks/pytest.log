@@ -1,0 +1,39 @@
+tested commit: a2c3c3a77d37ba60f4ddebbd6ace48d8742e1220 (uncommitted files before run: 0)
+started (UTC): 2026-12-01T11:49:46Z
+Python 3.14.3 / pytest 9.2.0
+APP_DATABASE_TEST_URL and APP_DATABASE_ADMIN_URL: set, PostgreSQL via psycopg; test database did not exist before this run
+$ python -m pytest -v -rs --durations=0 --no-header -p no:cacheprovider
+============================= test session starts =============================
+collecting ... collected 16 items
+
+tests/test_exposure_penalty.py::test_penalty_formula[5-0] PASSED         [  6%]
+tests/test_exposure_penalty.py::test_penalty_formula[6-2] PASSED         [ 12%]
+tests/test_exposure_penalty.py::test_penalty_formula[20-20] PASSED       [ 18%]
+tests/test_exposure_penalty.py::test_new_member_and_small_company_get_three_extra_free_exposures PASSED [ 25%]
+tests/test_exposure_penalty.py::test_ninety_day_boundary_is_not_new_member PASSED [ 31%]
+tests/test_exposure_penalty.py::test_penalty_is_written_to_match_penalties_with_readable_reason PASSED [ 37%]
+tests/test_exposure_penalty.py::test_daily_buckets_top_n_and_idempotence PASSED [ 43%]
+tests/test_exposure_penalty.py::test_concurrent_duplicate_recommendation_write_is_idempotent PASSED [ 50%]
+tests/test_exposure_penalty.py::test_window_includes_cutoff_day_and_excludes_older_bucket PASSED [ 56%]
+tests/test_exposure_penalty.py::test_tenant_isolation PASSED             [ 62%]
+tests/test_exposure_penalty.py::test_control_run_without_penalty_shows_leaderboard_domination PASSED [ 68%]
+tests/test_exposure_penalty.py::test_thirty_demand_simulation_keeps_any_company_below_forty_percent PASSED [ 75%]
+tests/test_exposure_penalty.py::test_committed_simulation_report_matches_the_script PASSED [ 81%]
+tests/test_exposure_penalty.py::test_simulation_replayed_through_postgresql_matches_report_run PASSED [ 87%]
+tests/test_exposure_penalty.py::test_invalid_settings_and_inputs_are_rejected PASSED [ 93%]
+tests/test_exposure_penalty.py::test_duplicate_company_ids_rejected_before_top_n_slice PASSED [100%]
+===================== database used by integration tests ======================
+
+dialect=postgresql driver=psycopg database=exposure_test_log port=55436
+PostgreSQL 16.10, compiled by Visual C++ build 1944, 64-bit
+============================== slowest durations ==============================
+0.43s call     tests/test_exposure_penalty.py::test_committed_simulation_report_matches_the_script
+0.25s call     tests/test_exposure_penalty.py::test_simulation_replayed_through_postgresql_matches_report_run
+0.22s setup    tests/test_exposure_penalty.py::test_daily_buckets_top_n_and_idempotence
+0.03s call     tests/test_exposure_penalty.py::test_concurrent_duplicate_recommendation_write_is_idempotent
+0.01s call     tests/test_exposure_penalty.py::test_daily_buckets_top_n_and_idempotence
+0.01s call     tests/test_exposure_penalty.py::test_window_includes_cutoff_day_and_excludes_older_bucket
+
+(42 durations < 0.005s hidden.  Use -vv to show these durations.)
+============================= 16 passed in 1.00s ==============================
+exit code: 0
